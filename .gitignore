@@ -1,0 +1,53 @@
+# ====== Unity 标准忽略规则 ======
+
+# 1. Library 文件夹（最大的缓存库，绝对不能提交）
+# 它是 Unity 导入资源的缓存数据库，动辄几个G，删除后 Unity 会自动重新生成。
+/[Ll]ibrary/
+
+# 2. Temp 文件夹（临时文件）
+/[Tt]emp/
+
+# 3. Build 文件夹（打包输出的exe/apk等）
+# 这些是产物，不应该进版本库。
+/[Bb]uild/
+/[Bb]uilds/
+
+# 4. Logs 文件夹（日志文件）
+/[Ll]ogs/
+
+# 5. 用户个人设置（不要提交，因为这是你个人的界面布局偏好）
+/[Uu]ser[Ss]ettings/
+
+# 6. 内存快照
+/[Mm]emoryCaptures/
+
+# 7. 资源商店下载的工具包（通常很大，且是只读的）
+/[Aa]ssets/AssetStoreTools*
+
+# 8. ImportedResource 文件夹（导入的资源，不需要提交）
+/[Aa]ssets/ImportedResource/
+
+# 9. Visual Studio / Rider / VS Code 的项目文件（IDE自动生成的）
+ExportedObj/
+.consulo/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.tmp
+*.user
+*.userprefs
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.opendb
+
+# 9. 操作系统生成的垃圾文件
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
