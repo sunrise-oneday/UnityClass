@@ -24,10 +24,7 @@
 # 7. 资源商店下载的工具包（通常很大，且是只读的）
 /[Aa]ssets/AssetStoreTools*
 
-# 8. ImportedResource 文件夹（导入的资源，不需要提交）
-/[Aa]ssets/ImportedResource/
-
-# 9. Visual Studio / Rider / VS Code 的项目文件（IDE自动生成的）
+# 8. Visual Studio / Rider / VS Code 的项目文件（IDE自动生成的）
 ExportedObj/
 .consulo/
 *.csproj
@@ -51,3 +48,8 @@ ExportedObj/
 .Trashes
 ehthumbs.db
 Thumbs.db
+
+# ====== 项目特定忽略规则 ======
+
+# 排除导入的资源文件夹
+Assets/ImportedResource/
