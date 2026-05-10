@@ -53,3 +53,36 @@ Thumbs.db
 
 # 排除导入的资源文件夹
 Assets/ImportedResource/
+
+# Unity 其他自动生成目录
+/[Oo]bj/
+/[Rr]ecordings/
+
+# Visual Studio / Rider / VS 缓存目录
+.vs/
+.idea/
+
+# IDE 自动生成文件
+*.rsuser
+*.mdb
+*.VC.db
+*.VC.VC.opendb
+
+# Unity/IDE 调试文件对应的 meta，可以忽略
+# 注意：不要写 *.meta，Unity 的资源 meta 文件必须提交
+*.pidb.meta
+*.pdb.meta
+*.mdb.meta
+
+# Rider 自动生成的 Unity 插件
+/[Aa]ssets/Plugins/Editor/JetBrains*
+
+# Android / Gradle 缓存
+.gradle/
+
+# Unity 崩溃报告
+sysinfo.txt
+
+# macOS 额外系统文件
+Icon?
+.alma-snapshots

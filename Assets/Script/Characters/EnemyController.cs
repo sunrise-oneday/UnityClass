@@ -1,38 +1,37 @@
-using System;
-using System.Collections;
-using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.AI;
 
 public enum EnemyState { GUARD, PATROL, CHASE, DEAD }
 
-[RequireComponent(typeof(NavMeshAgent))]
+[RequireComponent(typeof(NavMeshAgent), typeof(AttackerController))]
 public class EnemyController : MonoBehaviour
 {
     public NavMeshAgent agent;
     public CharacterData_SO enemyData;
     public AttackData_SO enemyAttackData;
-    private float lastAttackTime; //冷却时间
 
+    private CharacterStats stats;
+    private AttackerController attackerController;
+    private Animator animator;
+
+    [SerializeField] private LayerMask attackWho;
 
     [Header("Animation")]
-    private Animator animator;
-    private bool isWalk; //是否在行走
-    private bool isRun; //是否在奔跑
+    private bool isWalk;
+    private bool isRun;
     private bool isFollow;
 
-    [Header("CharaterState")]
-    public float sightRadius = 7f; //可视范围
+    [Header("CharacterState")]
+    public float sightRadius = 7f;
     public bool isGuard;
+    private bool isDead;
     public float speed;
     private EnemyState enemystate;
-    private GameObject AttackTarget;
-
+    private GameObject attackTarget;
 
     [Header("PatrolState")]
-    public float lookAtTime; //
-    private float remainingLookAtTime;  //停顿时间
+    public float lookAtTime;
+    private float remainingLookAtTime;
     public float patrolRange;
     private Vector3 wayPoint;
     private Vector3 guardPoint;
@@ -41,14 +40,34 @@ public class EnemyController : MonoBehaviour
     {
         agent = GetComponent<NavMeshAgent>();
         animator = GetComponent<Animator>();
+        attackerController = GetComponent<AttackerController>();
         speed = agent.speed;
 
         guardPoint = transform.position;
+        wayPoint = transform.position;
         remainingLookAtTime = lookAtTime;
     }
 
     void Start()
     {
+        stats = GetComponent<CharacterStats>();
+        if (stats == null)
+        {
+            stats = gameObject.AddComponent<CharacterStats>();
+        }
+        
+        // 无论组件是否已存在，都用配置的数据初始化
+        if (enemyData != null && enemyAttackData != null)
+        {
+            stats.Init(enemyData, enemyAttackData);
+        }
+
+        if (attackerController != null)
+        {
+            attackerController.stats = stats;
+            attackerController.attackData = enemyAttackData;
+        }
+
         if (isGuard)
         {
             enemystate = EnemyState.GUARD;
@@ -60,12 +79,18 @@ public class EnemyController : MonoBehaviour
         }
     }
 
-    // Update is called once per frame
     void Update()
     {
+        if (attackerController != null)
+            attackerController.TickCooldown(Time.deltaTime);
+
         SwitchState();
         SwitchAnimation();
-        lastAttackTime -= Time.deltaTime;
+
+        if (stats != null && stats.CurrentHealth <= 0)
+        {
+            isDead = true;
+        }
     }
 
     private void SwitchState()
@@ -81,15 +106,16 @@ public class EnemyController : MonoBehaviour
             EnemyPatrol();
         }
 
+        if (isDead)
+        {
+            enemystate = EnemyState.DEAD;
+        }
+
         switch (enemystate)
         {
-            case EnemyState.GUARD:
-                break;
-            case EnemyState.PATROL:
-                break;
-            case EnemyState.CHASE:
-                break;
             case EnemyState.DEAD:
+                enabled = false;
+                Destroy(gameObject);
                 break;
         }
     }
@@ -99,16 +125,17 @@ public class EnemyController : MonoBehaviour
         animator.SetBool("Walk", isWalk);
         animator.SetBool("Run", isRun);
         animator.SetBool("Follow", isFollow);
-        animator.SetBool("Critical", enemyAttackData.isCritical);
+        animator.SetBool("isDead", isDead);
     }
+
     bool FoundPlayer()
     {
-        var collider = Physics.OverlapSphere(transform.position, sightRadius);
-        foreach (var tag in collider)
+        var colliders = Physics.OverlapSphere(transform.position, sightRadius);
+        foreach (var c in colliders)
         {
-            if (tag.CompareTag("Player"))
+            if (c.CompareTag("Player"))
             {
-                AttackTarget = tag.gameObject;
+                attackTarget = c.gameObject;
                 return true;
             }
         }
@@ -125,34 +152,38 @@ public class EnemyController : MonoBehaviour
         {
             isFollow = false;
             if (remainingLookAtTime > 0)
-            {//停顿状态
+            {
                 agent.destination = transform.position;
                 remainingLookAtTime -= Time.deltaTime;
             }
             else if (isGuard)
-            {//防守姿态
+            {
                 enemystate = EnemyState.GUARD;
             }
             else
-            {//巡逻姿态
+            {
                 enemystate = EnemyState.PATROL;
             }
         }
         else
-        {//追击状态
+        {
             isFollow = true;
             agent.isStopped = false;
-            agent.destination = AttackTarget.transform.position;
+            agent.destination = attackTarget.transform.position;
         }
-        if (TargetAttackRange() || TargetSkillRange())
+
+        if (attackTarget != null && attackerController != null)
         {
-            isFollow = false;
-            agent.isStopped = true;
-            if (lastAttackTime <= 0)
+            if (attackerController.InAttackRange(attackTarget.transform.position) ||
+                attackerController.InSkillRange(attackTarget.transform.position))
             {
-                lastAttackTime = enemyAttackData.coolDown;
-                enemyAttackData.isCritical = UnityEngine.Random.value < enemyAttackData.criticalChance; //暴击判断
-                AttackAnimation();
+                isFollow = false;
+                agent.isStopped = true;
+
+                if (attackerController.CanAttack())
+                {
+                    AttackAnimation();
+                }
             }
         }
     }
@@ -160,7 +191,8 @@ public class EnemyController : MonoBehaviour
     void EnemyPatrol()
     {
         isRun = false;
-        agent.speed = speed * 0.5f;//巡逻速度减半
+        agent.speed = speed * 0.5f;
+
         if (Vector3.Distance(wayPoint, transform.position) <= agent.stoppingDistance)
         {
             isWalk = false;
@@ -192,20 +224,28 @@ public class EnemyController : MonoBehaviour
 
     void AttackAnimation()
     {
+        if (attackTarget == null) return;
 
-    }
+        transform.LookAt(attackTarget.transform.position);
 
-    bool TargetAttackRange()
-    {
-        if (AttackTarget != null)
+        if (attackerController.InAttackRange(attackTarget.transform.position))
         {
-            return Vector3.Distance(AttackTarget.transform.position, transform.position) <= enemyAttackData.attackRange;
+            animator.SetTrigger("TriggerAttack");
+            attackerController.TryAttack();
         }
-        return false;
+        else if (attackerController.InSkillRange(attackTarget.transform.position))
+        {
+            animator.SetTrigger("TriggerSkill");
+            attackerController.TryAttack();
+        }
     }
-    bool TargetSkillRange()
+
+    public void Hitothers()
     {
-        return false;
+        if (attackerController != null)
+        {
+            attackerController.OnAttackHit();
+        }
     }
 
     private void OnDrawGizmosSelected()

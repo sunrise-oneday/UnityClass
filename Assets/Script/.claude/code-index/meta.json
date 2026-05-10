@@ -1,0 +1,20 @@
+{
+  "lastCommit": "6b2987d6184e055944a5581ee13c767b4977bca5",
+  "lastMtimes": {
+    "Characters\\CharacterStats.cs": 1778411494616,
+    "Characters\\EnemyController.cs": 1778417954270,
+    "Characters\\PlayerManager.cs": 1778417109128,
+    "Characters\\PlayerUIManager.cs": 1778402285728.0354,
+    "Combat\\AttackerController.cs": 1778418073674.2085,
+    "Combat\\DamageCalculator.cs": 1778411494221,
+    "Combat\\IDamageable.cs": 1778411493767,
+    "Manager\\CameraFollow.cs": 1777510895498.1238,
+    "Manager\\DualMovementController.cs": 1778411494654,
+    "Manager\\MouseController.cs": 1776066955392.279,
+    "ScriptableObject\\AttackData_SO.cs": 1777456957335.4663,
+    "ScriptableObject\\CharacterData_SO.cs": 1778059459812.235
+  },
+  "totalFiles": 12,
+  "totalSymbols": 11,
+  "lastIndexed": 1778418661748
+}

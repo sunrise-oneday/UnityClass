@@ -5,6 +5,7 @@ public class PlayerManager : MonoBehaviour
 {
     public CharacterData_SO characterData_SO;
     public AttackData_SO attackData_SO;
+    public PlayerUIManager playerUIManager;
 
     // 标准单例声明
     public static PlayerManager Instance { get; private set; }
@@ -13,9 +14,11 @@ public class PlayerManager : MonoBehaviour
     [HideInInspector]
     public DualMovementController currentPlayer;
 
+    // 运行时角色属性（用于 UI 显示）
+    private CharacterStats characterStats;
+
     private void Awake()
     {
-        // 严格的单例初始化
         if (Instance != null && Instance != this)
         {
             Destroy(this.gameObject);
@@ -23,10 +26,44 @@ public class PlayerManager : MonoBehaviour
         else
         {
             Instance = this;
-            // 可选：让Manager在切换场景时不被销毁
-            // DontDestroyOnLoad(this.gameObject); 
+        }
+    }
+
+    private void Start()
+    {
+        GameObject playerGO = GameObject.FindGameObjectWithTag("Player");
+        if (playerGO == null) return;
+
+        DualMovementController dmc = playerGO.GetComponent<DualMovementController>();
+
+        // 确保玩家身上有 CharacterStats 并正确初始化
+        CharacterStats cs = playerGO.GetComponent<CharacterStats>();
+        if (cs == null)
+        {
+            cs = playerGO.AddComponent<CharacterStats>();
+        }
+        
+        // 无论组件是否已存在，都用 PlayerManager 的数据初始化
+        if (characterData_SO != null && attackData_SO != null)
+        {
+            cs.Init(characterData_SO, attackData_SO);
         }
 
+        characterStats = cs;
+        if (dmc != null)
+        {
+            dmc.SetStats(cs);
+            currentPlayer = dmc;
+        }
+    }
+
+    void Update()
+    {
+        if (characterStats != null)
+        {
+            playerUIManager.UpdateHealthBar(characterStats.CurrentHealth, characterStats.MaxHealth);
+            playerUIManager.UpdateStrengthBar(Instance.characterData_SO.currentStrength, Instance.characterData_SO.maxStrength);
+        }
     }
 
     /// <summary>
@@ -34,7 +71,10 @@ public class PlayerManager : MonoBehaviour
     /// </summary>
     public void RegisterPlayer(DualMovementController player)
     {
+        if (currentPlayer != null) return; // 已注册则跳过
         currentPlayer = player;
+        if (characterStats == null)
+            characterStats = player.Stats;
     }
 
     /// <summary>

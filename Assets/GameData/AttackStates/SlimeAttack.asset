@@ -14,8 +14,9 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   attackRange: 1
   skillRange: 0
-  coolDown: 1
+  coolDown: 0.3
+  skillCoolDown: 3
   minDamage: 2
-  maxDamage: 4
+  maxDamage: 12
   criticalMutipler: 2
   criticalChance: 0.2
