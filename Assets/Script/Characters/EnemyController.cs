@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.AI;
 
@@ -7,6 +8,7 @@ public enum EnemyState { GUARD, PATROL, CHASE, DEAD }
 public class EnemyController : MonoBehaviour
 {
     public NavMeshAgent agent;
+    public CharacterData_SO templateData;
     public CharacterData_SO enemyData;
     public AttackData_SO enemyAttackData;
 
@@ -46,6 +48,10 @@ public class EnemyController : MonoBehaviour
         guardPoint = transform.position;
         wayPoint = transform.position;
         remainingLookAtTime = lookAtTime;
+        if (templateData != null)
+        {
+            enemyData = Instantiate(templateData);
+        }
     }
 
     void Start()
@@ -55,16 +61,19 @@ public class EnemyController : MonoBehaviour
         {
             stats = gameObject.AddComponent<CharacterStats>();
         }
-        
+
         // 无论组件是否已存在，都用配置的数据初始化
         if (enemyData != null && enemyAttackData != null)
         {
             stats.Init(enemyData, enemyAttackData);
         }
 
+        // 订阅死亡事件
+        stats.OnDeath += OnEnemyDeath;
+
         if (attackerController != null)
         {
-            attackerController.stats = stats;
+            attackerController.SetStats(stats);
             attackerController.attackData = enemyAttackData;
         }
 
@@ -79,6 +88,19 @@ public class EnemyController : MonoBehaviour
         }
     }
 
+    private void OnDisable()
+    {
+        if (stats != null)
+            stats.OnDeath -= OnEnemyDeath;
+    }
+
+    private void OnEnemyDeath()
+    {
+        isDead = true;
+        animator.SetBool("isDead", true);
+        enemystate = EnemyState.DEAD;
+    }
+
     void Update()
     {
         if (attackerController != null)
@@ -86,11 +108,6 @@ public class EnemyController : MonoBehaviour
 
         SwitchState();
         SwitchAnimation();
-
-        if (stats != null && stats.CurrentHealth <= 0)
-        {
-            isDead = true;
-        }
     }
 
     private void SwitchState()

@@ -13,6 +13,7 @@ public static class DamageCalculator
         int baseDamage = Random.Range(data.minDamage, data.maxDamage + 1);
         isCritical = Random.value < data.criticalChance;
 
+
         if (isCritical)
         {
             return Mathf.RoundToInt(baseDamage * data.criticalMutipler);

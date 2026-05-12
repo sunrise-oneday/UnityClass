@@ -30,7 +30,10 @@ public class DualMovementController : MonoBehaviour
     {
         stats = cs;
         if (attackerController != null)
-            attackerController.stats = stats;
+        {
+            attackerController.SetStats(stats);
+            attackerController.attackData = attackData_SO;
+        }
     }
 
     private void Start()
@@ -40,7 +43,7 @@ public class DualMovementController : MonoBehaviour
         {
             if (attackerController != null)
             {
-                attackerController.stats = stats;
+                attackerController.SetStats(stats);
                 attackerController.attackData = attackData_SO;
             }
             return;
@@ -57,7 +60,7 @@ public class DualMovementController : MonoBehaviour
 
         if (attackerController != null)
         {
-            attackerController.stats = stats;
+            attackerController.SetStats(stats);
             attackerController.attackData = attackData_SO;
         }
     }
@@ -68,7 +71,7 @@ public class DualMovementController : MonoBehaviour
 
         if (stats != null && stats.CurrentHealth <= 0)
         {
-            anim.SetBool("isDead", true);
+            anim.SetBool("Isdead", true);
             enabled = false;
         }
     }

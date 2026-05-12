@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -19,7 +20,35 @@ public class AttackerController : MonoBehaviour
     private float attackCooldownTimer;
     private float skillCooldownTimer;
 
+    // 受击动画触发器名称
+    private const string HitTrigger = "TriggerGetHit";
+
     public bool IsCritical { get; private set; }
+
+    private void OnDisable()
+    {
+        if (stats != null)
+            stats.OnTakeDamage -= PlayHitAnimation;
+    }
+
+    public void SetStats(CharacterStats newStats)
+    {
+        // 取消旧订阅
+        if (stats != null)
+            stats.OnTakeDamage -= PlayHitAnimation;
+
+        stats = newStats;
+
+        // 订阅新事件
+        if (stats != null)
+            stats.OnTakeDamage += PlayHitAnimation;
+    }
+
+    private void PlayHitAnimation()
+    {
+        if (animator != null)
+            animator.SetTrigger(HitTrigger);
+    }
 
     public bool CanAttack()
     {

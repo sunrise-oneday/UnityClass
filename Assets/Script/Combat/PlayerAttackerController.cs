@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 
 /// <summary>
@@ -27,6 +28,9 @@ public class PlayerAttackerController : MonoBehaviour
     // 技能冷却
     private float skillCooldownTimer;
 
+    // 受击动画触发器名称
+    private const string HitTrigger = "TriggerGetHit";
+
     public bool IsAttacking => isAttacking;
     public bool IsCritical { get; private set; }
 
@@ -46,6 +50,31 @@ public class PlayerAttackerController : MonoBehaviour
                 }
             }
         }
+    }
+
+    private void OnDisable()
+    {
+        if (stats != null)
+            stats.OnTakeDamage -= PlayHitAnimation;
+    }
+
+    public void SetStats(CharacterStats newStats)
+    {
+        // 取消旧订阅
+        if (stats != null)
+            stats.OnTakeDamage -= PlayHitAnimation;
+
+        stats = newStats;
+
+        // 订阅新事件
+        if (stats != null)
+            stats.OnTakeDamage += PlayHitAnimation;
+    }
+
+    private void PlayHitAnimation()
+    {
+        if (animator != null)
+            animator.SetTrigger(HitTrigger);
     }
 
     private void Update()
@@ -76,6 +105,13 @@ public class PlayerAttackerController : MonoBehaviour
                 isComboRequested = false;
                 comboTimer = comboTimeout;
                 animator.SetTrigger("Trigger Atk");
+            }
+            if (isComboRequested && currentComboIndex == 2 && attackData.isCritical)
+            {
+                //触发第三段攻击
+                currentComboIndex = 3;
+                isComboRequested = false;
+                comboTimer = comboTimeout;
             }
             else
             {

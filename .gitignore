@@ -51,9 +51,6 @@ Thumbs.db
 
 # ====== 项目特定忽略规则 ======
 
-# 排除导入的资源文件夹
-Assets/ImportedResource/
-
 # Unity 其他自动生成目录
 /[Oo]bj/
 /[Rr]ecordings/

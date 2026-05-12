@@ -1,9 +1,13 @@
+using System;
 using UnityEngine;
 
 public class CharacterStats : MonoBehaviour, IDamageable
 {
     [HideInInspector] public CharacterData_SO characterData;
     [HideInInspector] public AttackData_SO attackData;
+
+    public event Action OnTakeDamage;
+    public event Action OnDeath;
 
     private int currentHealth;
     private int currentDefence;
@@ -28,6 +32,13 @@ public class CharacterStats : MonoBehaviour, IDamageable
     {
         int actualDamage = Mathf.Max(0, damage - currentDefence);
         currentHealth = Mathf.Max(0, currentHealth - actualDamage);
+
+        OnTakeDamage?.Invoke();
+
+        if (currentHealth <= 0)
+        {
+            OnDeath?.Invoke();
+        }
     }
 
     public bool IsDead()
