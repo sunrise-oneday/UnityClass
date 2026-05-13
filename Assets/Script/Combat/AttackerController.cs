@@ -126,7 +126,6 @@ public class AttackerController : MonoBehaviour
     /// <summary>
     /// 动画事件回调（兼容旧动画事件名称）
     /// </summary>
-    public void Hitothers() => OnAttackHit();
 
     public bool InAttackRange(Vector3 target)
     {

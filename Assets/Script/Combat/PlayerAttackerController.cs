@@ -34,6 +34,9 @@ public class PlayerAttackerController : MonoBehaviour
     public bool IsAttacking => isAttacking;
     public bool IsCritical { get; private set; }
 
+    public Transform shootPos;
+    public GameObject atkEffect;
+
     private void Awake()
     {
         if (animator == null)
@@ -137,7 +140,7 @@ public class PlayerAttackerController : MonoBehaviour
     {
         if (stats == null || stats.IsDead()) return;
 
-        // 已在攻击中，记录连击请求
+        // 已在攻击中，记录连击请求，不生成新特效
         if (isAttacking)
         {
             if (currentComboIndex == 1)
@@ -148,12 +151,16 @@ public class PlayerAttackerController : MonoBehaviour
             return;
         }
 
-        // 开始新攻击
+        // 开始新攻击，生成攻击特效
+        GameObject atkeffObj = Instantiate(atkEffect, shootPos.position, shootPos.rotation);
+        atkeffObj.transform.parent = shootPos.transform;
+
         currentComboIndex = 1;
         isComboRequested = false;
         comboTimer = comboTimeout;
         animator.SetTrigger("Trigger Atk");
         isAttacking = true;
+
     }
 
     /// <summary>
